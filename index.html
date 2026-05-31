@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>庭先間借り簡単サービス - 都市型菜園AIアドバイザー</title>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #e8f5e9;
+            --warning: #d32f2f;
+            --warning-light: #ffebee;
+            --text: #333;
+            --bg: #f8f9fa;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 24px;
+            box-sizing: border-box;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-size: 20px;
+            color: var(--primary);
+            margin: 0 0 8px 0;
+        }
+        .subtitle {
+            font-size: 13px;
+            color: #666;
+            margin: 0;
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #fafafa;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        #image-preview {
+            max-width: 100%;
+            border-radius: 8px;
+            display: none;
+            margin-top: 10px;
+        }
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #1b5e20;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .result-card {
+            display: none;
+            margin-top: 24px;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .badge-success { background: var(--primary-light); color: var(--primary); }
+        .badge-danger { background: var(--warning-light); color: var(--warning); }
+        
+        .section-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin: 14px 0 6px 0;
+            display: flex;
+            align-items: center;
+        }
+        .data-box {
+            background: #f1f3f4;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .danger-box {
+            background: var(--warning-light);
+            border-left: 4px solid var(--warning);
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            font-size: 14px;
+            color: #5f1212;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🌱 都市型菜園AIアドバイザー</h1>
+        <p class="subtitle">空きスペースを撮影するだけで、最適な庭造りと外来種検知を行います</p>
+    </header>
+
+    <div class="upload-area" id="drop-zone" onclick="document.getElementById('file-input').click()">
+        <div id="upload-prompt">
+            <div class="upload-icon">📸</div>
+            <p style="margin:0; font-size:14px; font-weight:bold;">庭や花壇の写真をアップロード</p>
+            <p style="margin:5px 0 0 0; font-size:12px; color:#888;">またはここにファイルをドロップ</p>
+        </div>
+        <input type="file" id="file-input" accept="image/*" style="display:none;" onchange="previewImage(event)">
+        <img id="image-preview" alt="プレビュー">
+    </div>
+
+    <button id="analyze-btn" onclick="startAnalysis()">AI解析を実行する</button>
+
+    <div class="loading" id="loading-text">🔄 Vision AI が画像を解析中...</div>
+
+    <div class="result-card" id="result-area">
+        <span class="badge badge-success">解析完了</span>
+        
+        <div class="section-title">📐 スペース計測結果</div>
+        <div class="data-box">
+            <strong>推定面積:</strong> 約 1.8 ㎡ (間口: 1.5m / 奥行: 1.2m)<br>
+            <strong>日当たり予測:</strong> 半日陰（午前中に直射日光、午後はビル影）
+        </div>
+
+        <div class="section-title">🥗 おすすめの配置プラン</div>
+        <div class="data-box">
+            過度な繁殖を防ぐため、地植えではなく<strong>「プランター栽培」</strong>を推奨します。<br>
+            <strong>推奨品種:</strong> 大葉（シソ）、バジル、ミント（※ミントは繁殖力が強いため必ず独立した鉢へ）
+        </div>
+
+        <div class="section-title" style="color:var(--warning);">⚠️ 生態系アラート（外来種検知）</div>
+        <div class="danger-box">
+            <strong>特定外来生物疑い:</strong> ナガミヒナゲシを検知しました。<br>
+            周辺の生態系を乱す恐れと、強い繁殖力があるため、種が飛散する前の根こそぎの駆除を強く推奨します。データは地域生態系マップに匿名で共有されました。
+        </div>
+    </div>
+</div>
+
+<script>
+    // 画像プレビュー表示
+    function previewImage(event) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            const preview = document.getElementById('image-preview');
+            const prompt = document.getElementById('upload-prompt');
+            preview.src = reader.result;
+            preview.style.display = 'block';
+            prompt.style.display = 'none';
+        }
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    // AI解析の疑似シミュレーション（動画撮影用）
+    function startAnalysis() {
+        const fileInput = document.getElementById('file-input');
+        if (!fileInput.files[0]) {
+            alert('動画デモ用に、まずは適当な画像をアップロードしてください！');
+            return;
+        }
+
+        const btn = document.getElementById('analyze-btn');
+        const loading = document.getElementById('loading-text');
+        const result = document.getElementById('result-area');
+
+        btn.style.display = 'none';
+        loading.style.display = 'block';
+        result.style.display = 'none';
+
+        // 2秒後に解析結果を表示（AIが考えている風の演出）
+        setTimeout(() => {
+            loading.style.display = 'none';
+            result.style.display = 'block';
+            btn.style.display = 'block';
+            btn.innerText = 'もう一度解析する';
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
